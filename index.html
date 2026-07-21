@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>The Groom Room — Message Generator</title>
+<style>
+  :root{
+    --cream:#FBF3EA; --panel:#FFFFFF; --brown-deep:#5B3720; --brown:#8A5A34;
+    --gold:#C79A56; --gold-soft:#EFDFC0; --line:#E7D8C2; --ok:#4C7A5B;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;font-family:'Segoe UI','Helvetica Neue',Arial,sans-serif;
+    background:
+      radial-gradient(circle at 8% 12%, rgba(199,154,86,0.16), transparent 40%),
+      radial-gradient(circle at 95% 85%, rgba(139,90,52,0.14), transparent 45%),
+      var(--cream);
+    color:var(--brown-deep);min-height:100vh;padding:28px 16px 60px;
+  }
+  .wrap{max-width:760px;margin:0 auto;}
+  .brand{display:flex;align-items:center;gap:14px;margin-bottom:20px;}
+  .brand-mark{
+    width:52px;height:52px;border-radius:50%;border:2px solid var(--gold);
+    display:flex;align-items:center;justify-content:center;
+    font-family:Georgia,'Times New Roman',serif;font-size:9px;line-height:1.05;
+    text-align:center;color:var(--brown-deep);background:var(--panel);flex-shrink:0;
+  }
+  .brand h1{font-family:Georgia,serif;font-size:21px;margin:0;color:var(--brown-deep);}
+  .brand p{margin:2px 0 0;font-size:13px;color:var(--brown);}
+
+  .tabs{display:flex;gap:8px;margin-bottom:20px;}
+  .tab-btn{
+    flex:1;padding:12px;border-radius:12px;border:1.5px solid var(--line);
+    background:var(--panel);color:var(--brown);font-size:13.5px;font-weight:700;
+    cursor:pointer;text-align:center;
+  }
+  .tab-btn.active{background:var(--brown-deep);border-color:var(--brown-deep);color:#fff;}
+
+  .card{
+    background:var(--panel);border:1px solid var(--line);border-radius:16px;
+    padding:24px;margin-bottom:18px;box-shadow:0 4px 18px rgba(90,55,25,0.06);
+  }
+  .card h2{font-size:12px;text-transform:uppercase;letter-spacing:1.2px;color:var(--brown);margin:0 0 16px;font-weight:700;}
+  .row{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:14px;}
+  .field{flex:1;min-width:180px;}
+  label{display:block;font-size:12.5px;font-weight:600;color:var(--brown-deep);margin-bottom:6px;}
+  input[type=text], input[type=number], select{
+    width:100%;padding:10px 12px;border:1.5px solid var(--line);border-radius:9px;
+    font-size:14.5px;background:#fffdf9;color:var(--brown-deep);font-family:inherit;
+  }
+  input:focus, select:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(199,154,86,0.2);}
+  .toggle-row{display:flex;gap:8px;align-items:center;font-size:13.5px;color:var(--brown);margin-top:2px;}
+  .detected{margin-top:12px;font-size:13px;color:var(--ok);font-weight:600;display:flex;align-items:center;gap:6px;}
+  .detected.warn{color:#B5642B;}
+  .price-line{display:flex;justify-content:space-between;align-items:baseline;padding-top:14px;margin-top:6px;border-top:1px dashed var(--line);}
+  .price-line .orig{color:var(--brown);text-decoration:line-through;font-size:15px;}
+  .price-line .final{color:var(--brown-deep);font-size:26px;font-weight:700;font-family:Georgia,serif;}
+  textarea{
+    width:100%;min-height:250px;border:1.5px solid var(--line);border-radius:11px;
+    padding:16px;font-size:14.5px;line-height:1.6;font-family:inherit;color:var(--brown-deep);
+    background:#fffdf9;resize:vertical;
+  }
+  .copy-btn{
+    margin-top:12px;width:100%;background:var(--brown-deep);color:#fff;border:none;
+    padding:13px;border-radius:10px;font-size:14.5px;font-weight:600;cursor:pointer;
+  }
+  .copy-btn.copied{background:var(--ok);}
+  .hint{font-size:11.5px;color:#A08561;margin-top:8px;}
+  .note{
+    display:flex;align-items:center;gap:10px;padding:14px 20px;
+    background:var(--gold-soft);border:1px solid var(--gold);border-radius:16px;
+    margin-bottom:18px;font-size:13.5px;font-weight:600;
+  }
+  .call-link{
+    display:inline-block;margin-top:6px;color:var(--brown-deep);font-weight:700;
+    text-decoration:none;border-bottom:1.5px dashed var(--gold);
+  }
+  .panel{display:none;}
+  .panel.active{display:block;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="brand">
+    <div class="brand-mark">THE<br>GROOM<br>ROOM</div>
+    <div>
+      <h1>Message Generator</h1>
+      <p>Pick a tab, type the name — get a ready-to-send message.</p>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" id="tabNew">🐾 New Lead (Welcome Offer)</button>
+    <button class="tab-btn" id="tabMissed">📵 Missed Call Follow-up</button>
+  </div>
+
+  <!-- ================= PANEL 1: NEW LEAD ================= -->
+  <div class="panel active" id="panelNew">
+
+    <div class="note">🚫 Shop is closed every Monday — the message below skips Monday automatically.</div>
+
+    <div class="card">
+      <h2>Customer &amp; Pet</h2>
+      <div class="row">
+        <div class="field">
+          <label for="custName">Customer name</label>
+          <input type="text" id="custName" placeholder="e.g. Prasad">
+        </div>
+        <div class="field">
+          <label for="breed">Pet breed</label>
+          <input type="text" id="breed" list="breedList" placeholder="e.g. Labrador, Shih Tzu, Persian...">
+          <datalist id="breedList"></datalist>
+        </div>
+      </div>
+      <div class="toggle-row">
+        <input type="checkbox" id="isBaby">
+        <label for="isBaby" style="margin:0;">This is a puppy / kitten (not full-grown)</label>
+      </div>
+      <div id="detectedBox" class="detected">Type a breed above to auto-detect size ↑</div>
+    </div>
+
+    <div class="card">
+      <h2>Service &amp; Offer</h2>
+      <div class="row">
+        <div class="field">
+          <label for="service">Service</label>
+          <select id="service"></select>
+        </div>
+        <div class="field" style="max-width:140px;">
+          <label for="discount">Discount %</label>
+          <input type="number" id="discount" value="30" min="0" max="90">
+        </div>
+      </div>
+      <div class="price-line">
+        <div><span class="orig" id="origPrice">₹0</span></div>
+        <div class="final" id="finalPrice">₹0</div>
+      </div>
+      <div class="hint">Price rounds down to the nearest ₹50 so it never looks like an odd, made-up number.</div>
+    </div>
+
+    <div class="card">
+      <h2>Ready-to-send message</h2>
+      <textarea id="output" readonly></textarea>
+      <button class="copy-btn" id="copyBtn">Copy message</button>
+    </div>
+  </div>
+
+  <!-- ================= PANEL 2: MISSED CALL ================= -->
+  <div class="panel" id="panelMissed">
+
+    <div class="note">📵 Use this only for customers you genuinely tried calling and couldn't reach.</div>
+
+    <div class="card">
+      <h2>Customer</h2>
+      <div class="row">
+        <div class="field">
+          <label for="mcName">Customer name</label>
+          <input type="text" id="mcName" placeholder="e.g. Prasad">
+        </div>
+        <div class="field">
+          <label for="mcPet">Pet name (optional)</label>
+          <input type="text" id="mcPet" placeholder="e.g. Bruno">
+        </div>
+      </div>
+      <div style="font-size:13px;color:var(--brown);">
+        📞 Shop number in this message: <a class="call-link" href="tel:+919366665252">93 6666 5252</a>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Ready-to-send message</h2>
+      <textarea id="mcOutput" readonly></textarea>
+      <button class="copy-btn" id="mcCopyBtn">Copy message</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ============== SHARED ==============
+const links = {
+  location: "https://maps.app.goo.gl/xR1Vr8aEvtwJvD5c8",
+  reviews: "https://maps.app.goo.gl/xR1Vr8aEvtwJvD5c8?g_st=ac",
+  instagram: "https://www.instagram.com/thegroomroom_by_rrt"
+};
+const SHOP_PHONE_DISPLAY = "93 6666 5252";
+
+// ============== TABS ==============
+const tabNew = document.getElementById('tabNew');
+const tabMissed = document.getElementById('tabMissed');
+const panelNew = document.getElementById('panelNew');
+const panelMissed = document.getElementById('panelMissed');
+tabNew.addEventListener('click', () => {
+  tabNew.classList.add('active'); tabMissed.classList.remove('active');
+  panelNew.classList.add('active'); panelMissed.classList.remove('active');
+});
+tabMissed.addEventListener('click', () => {
+  tabMissed.classList.add('active'); tabNew.classList.remove('active');
+  panelMissed.classList.add('active'); panelNew.classList.remove('active');
+});
+
+// ============== PANEL 1: NEW LEAD ==============
+const dogServices = {
+  "Aroma Therapy":                     {puppy:400, small:450, large:550, giant:650},
+  "Tick and Flea Bath":                {puppy:500, small:600, large:700, giant:800},
+  "Pet Hygiene":                       {puppy:450, small:550, large:700, giant:800},
+  "Basic Grooming":                    {puppy:900, small:1150, large:1500, giant:1900},
+  "Complete Grooming":                 {puppy:1300, small:1750, large:2150, giant:2600},
+  "Complete Grooming (Matted Hair)":   {puppy:1600, small:2050, large:2450, giant:2900},
+  "Advance Styling Grooming":          {puppy:2500, small:3000, large:3500, giant:4000},
+  "Body Clip (Hair Cut/Trimming)":     {puppy:600, small:900, large:1100, giant:1450},
+  "Body Clip (Matted Hair)":           {puppy:900, small:1200, large:1400, giant:1750},
+  "Full Body Massage":                 {puppy:600, small:800, large:1000, giant:1200},
+  "Body Oiling":                       {puppy:300, small:400, large:500, giant:600},
+  "Joints Massage":                    {puppy:450, small:550, large:650, giant:750},
+  "Teeth Cleaning":                    {puppy:250, small:300, large:350, giant:400},
+  "Ear Cleaning":                      {puppy:300, small:350, large:400, giant:450},
+  "Nail Cutting":                      {puppy:300, small:300, large:450, giant:450},
+  "Paws Trimming":                     {puppy:150, small:200, large:250, giant:300},
+  "Anal Gland":                        {puppy:300, small:300, large:400, giant:400},
+  "Face Trimming":                     {puppy:500, small:500, large:700, giant:700},
+};
+const catServices = {
+  "Aroma Therapy":                     {kitten:700, cat:900},
+  "Nail Cutting":                      {kitten:300, cat:400},
+  "Ear Cleaning":                      {kitten:300, cat:400},
+  "Paws Trimming":                     {kitten:400, cat:400},
+  "Basic Grooming":                    {kitten:1100, cat:1300},
+  "Complete Grooming":                 {kitten:1750, cat:2250},
+  "Complete Grooming (Matted Hair)":   {kitten:1950, cat:2450},
+  "Body Clip (Hair Cut/Trimming)":     {kitten:1100, cat:1550},
+  "Body Clip (Matted Hair)":           {kitten:1300, cat:1750},
+};
+const breedMap = {
+  "labrador":"large","lab":"large","golden retriever":"large","golden":"large",
+  "german shepherd":"large","gsd":"large","boxer":"large","doberman":"large",
+  "rottweiler":"large","husky":"large","siberian husky":"large","dalmatian":"large",
+  "indie":"large","indian pariah":"large","street dog":"large","cocker spaniel":"large",
+  "shih tzu":"small","shihtzu":"small","pug":"small","pomeranian":"small","beagle":"small",
+  "dachshund":"small","maltese":"small","chihuahua":"small","lhasa apso":"small",
+  "yorkshire terrier":"small","yorkie":"small","poodle":"small","toy poodle":"small",
+  "papillon":"small","japanese spitz":"small","spitz":"small","terrier":"small",
+  "saint bernard":"giant","st bernard":"giant","great dane":"giant",
+  "tibetan mastiff":"giant","mastiff":"giant","bullmastiff":"giant",
+};
+const catBreeds = ["persian","siamese","maine coon","british shorthair","ragdoll","indie cat","cat","bombay","himalayan"];
+
+function speciesGuess(name){
+  const key = name.trim().toLowerCase();
+  if(!key) return null;
+  if(catBreeds.some(b => key.includes(b) || b.includes(key))) return {species:"cat", size:"cat"};
+  for(const b in breedMap){
+    if(key.includes(b) || b.includes(key)) return {species:"dog", size: breedMap[b]};
+  }
+  return null;
+}
+
+const serviceSelect = document.getElementById('service');
+const breedInput = document.getElementById('breed');
+const breedList = document.getElementById('breedList');
+const custNameInput = document.getElementById('custName');
+const isBaby = document.getElementById('isBaby');
+const discountInput = document.getElementById('discount');
+const detectedBox = document.getElementById('detectedBox');
+const origPriceEl = document.getElementById('origPrice');
+const finalPriceEl = document.getElementById('finalPrice');
+const output = document.getElementById('output');
+
+function populateBreedList(){
+  const all = [...Object.keys(breedMap), ...catBreeds.filter(b=>b!=="cat")];
+  breedList.innerHTML = all.map(b => `<option value="${b.replace(/\b\w/g,c=>c.toUpperCase())}">`).join('');
+}
+populateBreedList();
+
+function populateServiceOptions(species){
+  const data = species === "cat" ? catServices : dogServices;
+  const current = serviceSelect.value;
+  serviceSelect.innerHTML = Object.keys(data).map(s => `<option value="${s}">${s}</option>`).join('');
+  if(data[current]) serviceSelect.value = current;
+}
+populateServiceOptions("dog");
+
+function getSizeLabel(species, size){
+  if(species === "cat") return isBaby.checked ? "kitten" : "cat";
+  const labels = {small:"small dog", large:"large dog", giant:"giant dog"};
+  return isBaby.checked ? "puppy" : (labels[size] || "dog");
+}
+function round50(n){ return Math.floor(n/50)*50; }
+function getNextAvailableDays(count){
+  const result = [];
+  const d = new Date();
+  while(result.length < count){
+    d.setDate(d.getDate() + 1);
+    if(d.getDay() !== 1) result.push(d.toLocaleDateString('en-US', {weekday:'long'}));
+  }
+  return result;
+}
+
+function updateNew(){
+  const name = custNameInput.value.trim() || "there";
+  const breedRaw = breedInput.value.trim();
+  const guess = speciesGuess(breedRaw);
+
+  let species = "dog", size = "large";
+  if(guess){
+    species = guess.species; size = guess.size;
+    detectedBox.className = "detected";
+    const sizeLabel = species === "cat" ? "Cat" : (size.charAt(0).toUpperCase()+size.slice(1)+" dog");
+    detectedBox.textContent = `✓ Detected: ${sizeLabel} category`;
+  } else if(breedRaw){
+    detectedBox.className = "detected warn";
+    detectedBox.textContent = "⚠ Breed not recognised — defaulting to Large dog. Adjust below if needed.";
+  } else {
+    detectedBox.className = "detected";
+    detectedBox.textContent = "Type a breed above to auto-detect size ↑";
+  }
+
+  populateServiceOptions(species);
+  const service = serviceSelect.value;
+  const data = species === "cat" ? catServices[service] : dogServices[service];
+  const priceKey = species === "cat" ? (isBaby.checked ? "kitten" : "cat") : (isBaby.checked ? "puppy" : size);
+  const orig = data ? data[priceKey] : 0;
+  const discPct = Math.max(0, Math.min(90, Number(discountInput.value) || 0));
+  const final = round50(orig - (orig * discPct/100));
+
+  origPriceEl.textContent = `₹${orig}`;
+  finalPriceEl.textContent = `₹${final}`;
+
+  const sizeLabel = getSizeLabel(species, size);
+  const breedDisplay = breedRaw || (species === "cat" ? "cat" : "dog");
+  const [day1, day2] = getNextAvailableDays(2);
+
+  output.value =
+`Hi ${name}! This is Siddhant from The Groom Room by RRT — we spoke earlier about the free bath offer 🐾
+
+Since you have a ${breedDisplay}, they fall in our ${sizeLabel} category.
+${service} is normally ₹${orig} — but for you, it's just ₹${final}, with a FREE bath already included.
+
+We're actually Miramar's most loved pet grooming spa — don't just take my word for it, check what other pet parents are saying 👇
+
+⭐ Reviews: ${links.reviews}
+📍 Location: ${links.location}
+📸 Instagram: ${links.instagram}
+
+Would ${day1} or ${day2} work better for you? I'll hold the slot for you 😊`;
+}
+
+[custNameInput, breedInput, isBaby, discountInput, serviceSelect].forEach(el=>{
+  el.addEventListener('input', updateNew);
+  el.addEventListener('change', updateNew);
+});
+document.getElementById('copyBtn').addEventListener('click', () => {
+  output.select();
+  navigator.clipboard.writeText(output.value).then(()=>{
+    const btn = document.getElementById('copyBtn');
+    btn.textContent = "Copied ✓"; btn.classList.add('copied');
+    setTimeout(()=>{ btn.textContent = "Copy message"; btn.classList.remove('copied'); }, 1600);
+  });
+});
+
+// ============== PANEL 2: MISSED CALL ==============
+const mcName = document.getElementById('mcName');
+const mcPet = document.getElementById('mcPet');
+const mcOutput = document.getElementById('mcOutput');
+
+function updateMissed(){
+  const name = mcName.value.trim() || "there";
+  const petPhrase = mcPet.value.trim() ? mcPet.value.trim() : "your pet";
+
+  mcOutput.value =
+`Hi ${name}! 👋 This is Siddhant from The Groom Room — tried calling you twice just now, wanted to make sure this didn't slip through.
+
+Here's a quick recap of what's waiting for ${petPhrase} 🐾
+✅ FREE bath — zero cost
+✅ A starting discount on grooming — new pet parents only
+
+We only keep a handful of these welcome slots open each day, and today's is about to close out.
+
+📞 Tap to call me directly: ${SHOP_PHONE_DISPLAY}
+Or just reply here with your pet's name & breed and I'll handle the rest.
+
+⭐ Reviews: ${links.reviews}
+📍 Location: ${links.location}
+📸 Instagram: ${links.instagram}
+
+P.S. — even a missed call from your side works, I'll call you right back within a minute 🐾`;
+}
+[mcName, mcPet].forEach(el => el.addEventListener('input', updateMissed));
+document.getElementById('mcCopyBtn').addEventListener('click', () => {
+  mcOutput.select();
+  navigator.clipboard.writeText(mcOutput.value).then(()=>{
+    const btn = document.getElementById('mcCopyBtn');
+    btn.textContent = "Copied ✓"; btn.classList.add('copied');
+    setTimeout(()=>{ btn.textContent = "Copy message"; btn.classList.remove('copied'); }, 1600);
+  });
+});
+
+updateNew();
+updateMissed();
+</script>
+</body>
+</html>
